@@ -152,12 +152,14 @@ int main() {
   char currentDirection;
   bool isGameOver;
   bool isVictory;
+  bool willEatApple;
   string commandInput;
   Point applePosition;
   Point headSegment;
   Point middleSegment;
   Point tailSegment;
   Point nextHead;
+  Point oldTail;
   vector<Point> snakeBody;
 
   minBoardSize = 4;
@@ -211,6 +213,7 @@ int main() {
       break;
     }
 
+    willEatApple = isSamePoint(nextHead, applePosition);
     bodyLimit = snakeBody.size();
     for (segmentIndex = 0; segmentIndex < bodyLimit; ++segmentIndex) {
       if (isSamePoint(nextHead, snakeBody[segmentIndex])) {
@@ -222,10 +225,20 @@ int main() {
       break;
     }
 
+    oldTail = snakeBody[snakeBody.size() - 1];
     for (segmentIndex = snakeBody.size() - 1; segmentIndex > 0; --segmentIndex) {
       snakeBody[segmentIndex] = snakeBody[segmentIndex - 1];
     }
     snakeBody[0] = nextHead;
+
+    if (willEatApple) {
+      snakeBody.push_back(oldTail);
+      ++appleScore;
+      if (!spawnApple(applePosition, snakeBody, boardHeight, boardWidth)) {
+        isVictory = true;
+        isGameOver = true;
+      }
+    }
   }
 
   drawBoard(snakeBody, applePosition, boardHeight, boardWidth, appleScore);
