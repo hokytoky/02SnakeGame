@@ -3,6 +3,8 @@
  * Задание: Консольная игра Змейка *
  *********************************/
 
+#include <cstdlib>
+#include <ctime>
 #include <iostream>
 #include <vector>
 
@@ -26,6 +28,34 @@ bool isSnakeCell(vector<Point>& snakeBody, int row, int column, int startIndex) 
   return false;
 }
 
+bool spawnApple(Point& applePosition, vector<Point>& snakeBody, int boardHeight, int boardWidth) {
+  vector<Point> freeCells;
+  Point cell;
+  int rowIndex;
+  int columnIndex;
+  int freeCount;
+  int randomIndex;
+
+  for (rowIndex = 0; rowIndex < boardHeight; ++rowIndex) {
+    for (columnIndex = 0; columnIndex < boardWidth; ++columnIndex) {
+      if (!isSnakeCell(snakeBody, rowIndex, columnIndex, 0)) {
+        cell.row = rowIndex;
+        cell.column = columnIndex;
+        freeCells.push_back(cell);
+      }
+    }
+  }
+
+  freeCount = freeCells.size();
+  if (freeCount == 0) {
+    return false;
+  }
+
+  randomIndex = rand() % freeCount;
+  applePosition = freeCells[randomIndex];
+  return true;
+}
+
 void drawBoard(vector<Point>& snakeBody, Point applePosition, int boardHeight, int boardWidth, int appleScore) {
   int totalBorderWidth;
   int borderIndex;
@@ -45,14 +75,11 @@ void drawBoard(vector<Point>& snakeBody, Point applePosition, int boardHeight, i
     for (columnIndex = 0; columnIndex < boardWidth; ++columnIndex) {
       if (snakeBody[0].row == rowIndex && snakeBody[0].column == columnIndex) {
         cout << "@";
-      }
-      else if (isSnakeCell(snakeBody, rowIndex, columnIndex, 1)) {
+      } else if (isSnakeCell(snakeBody, rowIndex, columnIndex, 1)) {
         cout << "o";
-      }
-      else if (applePosition.row == rowIndex && applePosition.column == columnIndex) {
+      } else if (applePosition.row == rowIndex && applePosition.column == columnIndex) {
         cout << "*";
-      }
-      else {
+      } else {
         cout << ".";
       }
     }
@@ -79,6 +106,7 @@ int main() {
 
   minBoardSize = 4;
   maxBoardSize = 20;
+  srand(time(0));
 
   cout << "Enter board height and width (from 4 to 20): ";
   if (!(cin >> boardHeight >> boardWidth) || boardHeight < minBoardSize || boardHeight > maxBoardSize || boardWidth < minBoardSize || boardWidth > maxBoardSize) {
@@ -97,9 +125,11 @@ int main() {
   snakeBody.push_back(middleSegment);
   snakeBody.push_back(tailSegment);
 
-  applePosition.row = 0;
-  applePosition.column = 0;
   appleScore = 0;
+  if (!spawnApple(applePosition, snakeBody, boardHeight, boardWidth)) {
+    cout << "VICTORY! Score: " << appleScore << "\n";
+    return 0;
+  }
 
   drawBoard(snakeBody, applePosition, boardHeight, boardWidth, appleScore);
 
