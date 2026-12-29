@@ -6,6 +6,7 @@
 #include <cstdlib>
 #include <ctime>
 #include <iostream>
+#include <string>
 #include <vector>
 
 using namespace std;
@@ -92,20 +93,71 @@ void drawBoard(vector<Point>& snakeBody, Point applePosition, int boardHeight, i
   cout << "\n";
 }
 
+char updateDirection(char currentDirection, string commandInput) {
+  char requestedDirection;
+
+  if (commandInput.empty()) {
+    return currentDirection;
+  }
+
+  requestedDirection = commandInput[0];
+  if (requestedDirection >= 'a' && requestedDirection <= 'z') {
+    requestedDirection = requestedDirection - 'a' + 'A';
+  }
+
+  if (requestedDirection == 'W' && currentDirection != 'S') {
+    return 'W';
+  }
+  if (requestedDirection == 'S' && currentDirection != 'W') {
+    return 'S';
+  }
+  if (requestedDirection == 'A' && currentDirection != 'D') {
+    return 'A';
+  }
+  if (requestedDirection == 'D' && currentDirection != 'A') {
+    return 'D';
+  }
+  return currentDirection;
+}
+
+Point calculateNextHead(Point currentHead, char direction) {
+  Point nextHead;
+
+  nextHead = currentHead;
+  if (direction == 'W') {
+    --nextHead.row;
+  } else if (direction == 'S') {
+    ++nextHead.row;
+  } else if (direction == 'A') {
+    --nextHead.column;
+  } else if (direction == 'D') {
+    ++nextHead.column;
+  }
+  return nextHead;
+}
+
 int main() {
   int minBoardSize;
   int maxBoardSize;
+  int bufferClearLimit;
   int boardHeight;
   int boardWidth;
   int appleScore;
+  int segmentIndex;
+  char currentDirection;
+  bool isGameOver;
+  bool isVictory;
+  string commandInput;
   Point applePosition;
   Point headSegment;
   Point middleSegment;
   Point tailSegment;
+  Point nextHead;
   vector<Point> snakeBody;
 
   minBoardSize = 4;
   maxBoardSize = 20;
+  bufferClearLimit = 10000;
   srand(time(0));
 
   cout << "Enter board height and width (from 4 to 20): ";
@@ -113,6 +165,7 @@ int main() {
     cout << "INVALID\n";
     return 1;
   }
+  cin.ignore(bufferClearLimit, '\n');
 
   headSegment.row = boardHeight / 2;
   headSegment.column = boardWidth / 2;
@@ -125,13 +178,34 @@ int main() {
   snakeBody.push_back(middleSegment);
   snakeBody.push_back(tailSegment);
 
+  currentDirection = 'D';
   appleScore = 0;
+  isGameOver = false;
+  isVictory = false;
+
   if (!spawnApple(applePosition, snakeBody, boardHeight, boardWidth)) {
-    cout << "VICTORY! Score: " << appleScore << "\n";
-    return 0;
+    isVictory = true;
+    isGameOver = true;
   }
 
-  drawBoard(snakeBody, applePosition, boardHeight, boardWidth, appleScore);
+  while (!isGameOver) {
+    drawBoard(snakeBody, applePosition, boardHeight, boardWidth, appleScore);
+    cout << "Move (W/A/S/D, Enter to keep direction, Q to quit): ";
+    getline(cin, commandInput);
+
+    if (!commandInput.empty() && (commandInput[0] == 'Q' || commandInput[0] == 'q')) {
+      cout << "Game stopped.\n";
+      return 0;
+    }
+
+    currentDirection = updateDirection(currentDirection, commandInput);
+    nextHead = calculateNextHead(snakeBody[0], currentDirection);
+
+    for (segmentIndex = snakeBody.size() - 1; segmentIndex > 0; --segmentIndex) {
+      snakeBody[segmentIndex] = snakeBody[segmentIndex - 1];
+    }
+    snakeBody[0] = nextHead;
+  }
 
   return 0;
 }
