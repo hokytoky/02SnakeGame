@@ -16,6 +16,10 @@ struct Point {
   int column;
 };
 
+bool isSamePoint(Point firstPoint, Point secondPoint) {
+  return firstPoint.row == secondPoint.row && firstPoint.column == secondPoint.column;
+}
+
 bool isSnakeCell(vector<Point>& snakeBody, int row, int column, int startIndex) {
   int bodySize;
   int segmentIndex;
@@ -143,6 +147,7 @@ int main() {
   int boardHeight;
   int boardWidth;
   int appleScore;
+  int bodyLimit;
   int segmentIndex;
   char currentDirection;
   bool isGameOver;
@@ -201,10 +206,33 @@ int main() {
     currentDirection = updateDirection(currentDirection, commandInput);
     nextHead = calculateNextHead(snakeBody[0], currentDirection);
 
+    if (nextHead.row < 0 || nextHead.row >= boardHeight || nextHead.column < 0 || nextHead.column >= boardWidth) {
+      isGameOver = true;
+      break;
+    }
+
+    bodyLimit = snakeBody.size();
+    for (segmentIndex = 0; segmentIndex < bodyLimit; ++segmentIndex) {
+      if (isSamePoint(nextHead, snakeBody[segmentIndex])) {
+        isGameOver = true;
+        break;
+      }
+    }
+    if (isGameOver) {
+      break;
+    }
+
     for (segmentIndex = snakeBody.size() - 1; segmentIndex > 0; --segmentIndex) {
       snakeBody[segmentIndex] = snakeBody[segmentIndex - 1];
     }
     snakeBody[0] = nextHead;
+  }
+
+  drawBoard(snakeBody, applePosition, boardHeight, boardWidth, appleScore);
+  if (isVictory) {
+    cout << "VICTORY! Score: " << appleScore << "\n";
+  } else {
+    cout << "GAME OVER! Score: " << appleScore << "\n";
   }
 
   return 0;
