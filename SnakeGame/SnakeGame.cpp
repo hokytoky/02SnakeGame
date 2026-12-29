@@ -215,6 +215,10 @@ int main() {
 
     willEatApple = isSamePoint(nextHead, applePosition);
     bodyLimit = snakeBody.size();
+    if (!willEatApple) {
+      --bodyLimit;
+    }
+
     for (segmentIndex = 0; segmentIndex < bodyLimit; ++segmentIndex) {
       if (isSamePoint(nextHead, snakeBody[segmentIndex])) {
         isGameOver = true;
